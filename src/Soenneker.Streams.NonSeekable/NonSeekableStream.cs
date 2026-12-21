@@ -137,16 +137,18 @@ public sealed class NonSeekableStream : Stream
         base.Dispose(disposing);
     }
 
-    public override async ValueTask DisposeAsync()
+    public override ValueTask DisposeAsync()
     {
         if (_disposed)
-            return;
+            return default;
 
         _disposed = true;
+        return _leaveOpen ? base.DisposeAsync() : DisposeInnerAsync();
+    }
 
-        if (!_leaveOpen)
-            await _inner.DisposeAsync().ConfigureAwait(false);
-
+    private async ValueTask DisposeInnerAsync()
+    {
+        await _inner.DisposeAsync().ConfigureAwait(false);
         await base.DisposeAsync().ConfigureAwait(false);
     }
 
