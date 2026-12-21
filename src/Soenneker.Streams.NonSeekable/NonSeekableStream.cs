@@ -102,6 +102,12 @@ public sealed class NonSeekableStream : Stream
         return _inner.ReadAsync(buffer, cancellationToken);
     }
 
+    public override void CopyTo(Stream destination, int bufferSize)
+    {
+        ThrowIfDisposed();
+        _inner.CopyTo(destination, bufferSize);
+    }
+
     public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
     {
         ThrowIfDisposed();

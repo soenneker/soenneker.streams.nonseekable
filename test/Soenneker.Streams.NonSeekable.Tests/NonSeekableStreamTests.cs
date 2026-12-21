@@ -10,6 +10,20 @@ namespace Soenneker.Streams.NonSeekable.Tests;
 public sealed class NonSeekableStreamTests : UnitTest
 {
     [Test]
+    public async ValueTask CopyTo_should_copy_only_the_remaining_bytes_and_respect_disposal()
+    {
+        using var inner = new MemoryStream("prefix-body"u8.ToArray()) { Position = 7 };
+        using var destination = new MemoryStream();
+        using var stream = new NonSeekableStream(inner, leaveOpen: true);
+        stream.CopyTo(destination, 2);
+        await Assert.That(Encoding.UTF8.GetString(destination.ToArray())).IsEqualTo("body");
+
+        stream.Dispose();
+        await Assert.That(() => stream.CopyTo(destination, 2)).Throws<ObjectDisposedException>();
+        await Assert.That(inner.CanRead).IsTrue();
+    }
+
+    [Test]
     public async ValueTask Capabilities_should_be_read_only_and_non_seekable(CancellationToken cancellationToken)
     {
         await using var stream = new NonSeekableStream(new MemoryStream());
